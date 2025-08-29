@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChattingApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Part 2: CSS Styling */
+
+        /* Fonts and Root Variables */
+        :root {
+            --wa-header-bg: #005c97;
+            --wa-accent-blue: #34B7F1;
+            --wa-message-out-bg: #e1f6fb;
+            --wa-message-in-bg: #ffffff;
+            --wa-app-bg: #f0f2f5;
+            --wa-chat-bg: #e5ddd5;
+            --wa-icon-color: #f0f2f5;
+            --wa-text-primary: #111b21;
+            --wa-text-secondary: #667781;
+            --wa-border-color: #e9edef;
+            --wa-active-tab-indicator: var(--wa-accent-blue);
+            --wa-button-color: #008069;
+            --wa-link-color: #00a8e8;
+            --wa-shadow: rgba(17, 27, 33, 0.15);
+        }
+
+        /* Global & General Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: 'Roboto', sans-serif;
+            background-color: #d1d7db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            color: var(--wa-icon-color);
+        }
+        .icon-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* Layout & View Styling */
+        #app-container {
+            width: 100%;
+            height: 100%;
+            max-width: 450px;
+            max-height: 950px;
+            background-color: var(--wa-app-bg);
+            box-shadow: 0 4px 12px var(--wa-shadow);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .view, .modal {
+            display: none; /* Initially hidden */
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+        }
+        .view.active, .modal.active {
+            display: flex;
+        }
+
+        /* Component-Specific Styling */
+
+        /* Auth View */
+        #auth-view {
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        #auth-view h1 {
+            color: var(--wa-header-bg);
+            margin-bottom: 2rem;
+            font-size: 3rem;
+        }
+        .auth-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #signup-form { display: none; } /* Initially hidden */
+
+        .auth-form input {
+            padding: 12px;
+            border: 1px solid var(--wa-border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .auth-form input:focus {
+            outline: none;
+            border-color: var(--wa-accent-blue);
+            box-shadow: 0 0 0 2px rgba(52, 183, 241, 0.2);
+        }
+        .auth-form button {
+            padding: 12px;
+            background-color: var(--wa-button-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .auth-form a {
+            color: var(--wa-link-color);
+            text-decoration: none;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+        .error-message {
+            color: #e91e63;
+            font-size: 0.875rem;
+            min-height: 1.2em;
+        }
+
+        /* Main View */
+        #main-view {
+            background-color: #fff;
+        }
+        .main-header {
+            background-color: var(--wa-header-bg);
+            color: white;
+            box-shadow: 0 2px 4px var(--wa-shadow);
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+        }
+        .header-top h1 {
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+        .header-nav {
+            display: flex;
+            justify-content: space-around;
+        }
+        .nav-tab {
+            flex-grow: 1;
+            text-align: center;
+            padding: 14px 0;
+            cursor: pointer;
+            position: relative;
+            color: var(--wa-icon-color);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+        .nav-tab.active {
+            color: var(--wa-accent-blue);
+        }
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--wa-active-tab-indicator);
+        }
+        .badge {
+            background-color: var(--wa-accent-blue);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            position: absolute;
+            top: 10px;
+            right: 15%;
+            min-width: 20px;
+            text-align: center;
+            display: none; /* Hidden by default */
+        }
+
+        #main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        .content-panel { display: none; }
+        .content-panel.active { display: block; }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--wa-border-color);
+            cursor: pointer;
+        }
+        .list-item:hover {
+            background-color: #f5f5f5;
+        }
+        .list-item-emoji {
+            font-size: 2.5rem;
+            margin-right: 16px;
+        }
+        .list-item-details {
+            flex-grow: 1;
+        }
+        .list-item-name {
+            font-weight: 500;
+            color: var(--wa-text-primary);
+        }
+        .list-item-subtext {
+            color: var(--wa-text-secondary);
+            font-size: 0.875rem;
+        }
+        .list-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .list-item-actions button {
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            color: white;
+        }
+        .accept-btn { background-color: #4CAF50; }
+        .reject-btn { background-color: #e91e63; }
+
+
+        /* Chat View */
+        #chat-view {
+            background-color: var(--wa-chat-bg);
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23bdbdbd' fill-opacity='0.15' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .chat-header {
+            display: flex;
+            align-items: center;
+            background-color: var(--wa-header-bg);
+            color: white;
+            padding: 10px;
+            box-shadow: 0 2px 4px var(--wa-shadow);
+        }
+        .chat-header .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-grow: 1;
+        }
+        .chat-header .contact-info .emoji {
+            font-size: 1.8rem;
+        }
+        .chat-header .contact-info .name {
+            font-weight: 500;
+        }
+
+        #chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .message-bubble {
+            max-width: 75%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            word-wrap: break-word;
+        }
+        .message-sent {
+            align-self: flex-end;
+            background-color: var(--wa-message-out-bg);
+            border-bottom-right-radius: 2px;
+        }
+        .message-received {
+            align-self: flex-start;
+            background-color: var(--wa-message-in-bg);
+            border-bottom-left-radius: 2px;
+            box-shadow: 0 1px 1px var(--wa-shadow);
+        }
+
+        #chat-input-container {
+            display: flex;
+            padding: 8px;
+            background-color: var(--wa-app-bg);
+        }
+        #chat-input {
+            flex-grow: 1;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-size: 1rem;
+        }
+        #chat-input:focus {
+            outline: none;
+        }
+        #chat-send-btn {
+            background-color: var(--wa-button-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            margin-left: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #chat-send-btn svg { width: 24px; height: 24px; fill: white; }
+
+        /* Call Views */
+        .call-view {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #222;
+        }
+        #remote-video, #remote-audio {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #local-video {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 120px;
+            height: 160px;
+            border: 2px solid white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            cursor: move;
+            z-index: 10;
+        }
+        .call-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent, rgba(0,0,0,0.8));
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px;
+            color: white;
+        }
+        .caller-info {
+            text-align: center;
+        }
+        .caller-emoji { font-size: 5rem; }
+        .caller-name { font-size: 1.5rem; margin-top: 1rem; }
+        .call-status { font-size: 1rem; color: #eee; }
+        .call-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .call-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .call-btn svg { width: 32px; height: 32px; fill: white; }
+        .end-call-btn { background-color: #e91e63; }
+        .accept-call-btn { background-color: #4CAF50; }
+
+        /* Modals */
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 24px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px var(--wa-shadow);
+            position: relative;
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #888;
+            cursor: pointer;
+        }
+        .modal-content h2 {
+            margin-bottom: 1rem;
+            margin-right: 24px; /* Space for close button */
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--wa-border-color);
+            border-radius: 4px;
+        }
+        .modal-content button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--wa-button-color);
+            color: white;
+            cursor: pointer;
+        }
+        #incoming-call-modal .modal-content {
+            text-align: center;
+        }
+        
+        /* Styles for Profile View Modal */
+        #user-info {
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--wa-border-color);
+            padding-bottom: 1.5rem;
+        }
+        .user-info-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .user-info-header .emoji {
+            font-size: 3rem;
+            margin-right: 1rem;
+        }
+        .user-info-header .name {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: var(--wa-text-primary);
+        }
+        .user-id-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--wa-app-bg);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+        .user-id-container strong {
+            color: var(--wa-text-primary);
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+        #copy-id-btn {
+            color: var(--wa-text-secondary);
+            padding: 4px;
+            margin-left: auto;
+        }
+        #copy-id-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Part 1: HTML Structure -->
+    <div id="app-container">
+        <!-- Views -->
+
+        <!-- Auth View -->
+        <div id="auth-view" class="view active">
+            <h1>CallingApp</h1>
+            <form id="login-form" class="auth-form">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit">Log In</button>
+                <div id="login-error" class="error-message"></div>
+                <a href="#" id="show-signup">Don't have an account? Sign Up</a>
+            </form>
+            <form id="signup-form" class="auth-form">
+                <input type="email" id="signup-email" placeholder="Email" required>
+                <input type="password" id="signup-password" placeholder="Password" required>
+                <button type="submit">Sign Up</button>
+                <div id="signup-error" class="error-message"></div>
+                <a href="#" id="show-login">Already have an account? Log In</a>
+            </form>
+        </div>
+
+        <!-- Main App View -->
+        <div id="main-view" class="view">
+            <header class="main-header">
+                <div class="header-top">
+                    <h1>ChattingApp</h1>
+                    <div>
+                        <button id="add-friend-btn" class="icon-btn">
+                            <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>
+                        </button>
+                        <button id="menu-btn" class="icon-btn">
+                            <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <nav class="header-nav">
+                    <div id="nav-home" class="nav-tab active">CHATS <span class="badge" id="chats-badge"></span></div>
+                    <div id="nav-notifications" class="nav-tab">UPDATES <span class="badge" id="updates-badge"></span></div>
+                    <div id="nav-calls" class="nav-tab">CALLS</div>
+                </nav>
+            </header>
+            <main id="main-content">
+                <div id="home-content" class="content-panel active"></div>
+                <div id="notifications-content" class="content-panel"></div>
+                <div id="calls-content" class="content-panel"></div>
+            </main>
+        </div>
+
+        <!-- Chat View -->
+        <div id="chat-view" class="view">
+            <header class="chat-header">
+                <button id="back-to-main-btn" class="icon-btn">
+                    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg>
+                </button>
+                <div class="contact-info">
+                    <span id="chat-partner-emoji" class="emoji"></span>
+                    <span id="chat-partner-name" class="name"></span>
+                </div>
+                <button id="voice-call-btn" class="icon-btn">
+                    <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"></path></svg>
+                </button>
+                <button id="video-call-btn" class="icon-btn">
+                    <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-sol-3.5l4 4v-11l-4 4z"></path></svg>
+                </button>
+                <button id="chat-more-btn" class="icon-btn">
+                     <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path></svg>
+                </button>
+            </header>
+            <div id="chat-messages"></div>
+            <div id="chat-input-container">
+                <input type="text" id="chat-input" placeholder="Message">
+                <button id="chat-send-btn">
+                    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Video Call View -->
+        <div id="video-call-view" class="view call-view">
+            <video id="remote-video" autoplay playsinline></video>
+            <video id="local-video" autoplay playsinline muted></video>
+            <div class="call-overlay">
+                <div class="caller-info">
+                    <div class="caller-emoji"></div>
+                    <div class="caller-name"></div>
+                    <div class="call-status"></div>
+                </div>
+                <div class="call-controls">
+                    <button class="call-btn end-call-btn" id="video-end-call-btn">
+                        <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.63.72L12 14.29l4.63-4.57A9.946 9.946 0 0 0 12 9zm7.39-3.56c-.45-.45-1.09-.64-1.7-.54C16.63 5.2 15.36 5 14 5c-4.97 0-9 4.03-9 9 0 1.36.2 2.63.58 3.82.1.61-.09 1.25-.54 1.7l-.54.54c-.78.78-.78 2.05 0 2.83l.88.88c.78.78 2.05.78 2.83 0l.54-.54c.45-.45 1.09-.64 1.7-.54C11.37 21.8 12.64 22 14 22c4.97 0 9-4.03 9-9 0-1.36-.2-2.63-.58-3.82-.1-.61.09-1.25.54-1.7l.54-.54c.78-.78.78-2.05 0-2.83l-.88-.88c-.79-.78-2.05-.78-2.83 0l-.54.54z"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Call View -->
+        <div id="voice-call-view" class="view call-view">
+            <audio id="remote-audio" autoplay></audio>
+            <div class="call-overlay">
+                <div class="caller-info">
+                    <div class="caller-emoji"></div>
+                    <div class="caller-name"></div>
+                    <div class="call-status"></div>
+                </div>
+                <div class="call-controls">
+                    <button class="call-btn end-call-btn" id="voice-end-call-btn">
+                         <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.63.72L12 14.29l4.63-4.57A9.946 9.946 0 0 0 12 9zm7.39-3.56c-.45-.45-1.09-.64-1.7-.54C16.63 5.2 15.36 5 14 5c-4.97 0-9 4.03-9 9 0 1.36.2 2.63.58 3.82.1.61-.09 1.25-.54 1.7l-.54.54c-.78.78-.78 2.05 0 2.83l.88.88c.78.78 2.05.78 2.83 0l.54-.54c.45-.45 1.09-.64 1.7-.54C11.37 21.8 12.64 22 14 22c4.97 0 9-4.03 9-9 0-1.36-.2-2.63-.58-3.82-.1-.61.09-1.25.54-1.7l.54-.54c.78-.78.78-2.05 0-2.83l-.88-.88c-.79-.78-2.05-.78-2.83 0l-.54.54z"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals -->
+
+        <div id="profile-setup-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close-btn">&times;</button>
+                <h2>Set up your Profile</h2>
+                <input type="text" id="profile-name-input" placeholder="Your Name" required>
+                <input type="text" id="profile-emoji-input" placeholder="Your Emoji (e.g., 😊)" maxlength="2" required>
+                <button id="save-profile-btn">Save Profile</button>
+            </div>
+        </div>
+
+        <div id="add-friend-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close-btn">&times;</button>
+                <h2>Add Friend</h2>
+                <input type="text" id="friend-id-input" placeholder="Enter Friend's ID">
+                <button id="send-friend-request-btn">Send Request</button>
+            </div>
+        </div>
+
+        <div id="profile-view-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close-btn">&times;</button>
+                <h2>Profile & Settings</h2>
+                <div id="user-info">
+                    <!-- User info will be dynamically inserted here -->
+                </div>
+                <h3>Blocked Users</h3>
+                <div id="blocked-users-list"></div>
+                <button id="logout-btn">Logout</button>
+            </div>
+        </div>
+
+        <div id="incoming-call-modal" class="modal">
+            <div class="modal-content">
+                <h2 id="incoming-call-text">Incoming Call...</h2>
+                <div class="caller-info">
+                   <div id="incoming-caller-emoji" class="caller-emoji"></div>
+                   <div id="incoming-caller-name" class="caller-name"></div>
+                </div>
+                <div class="call-controls">
+                    <button id="accept-call-btn" class="call-btn accept-call-btn">
+                       <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"></path></svg>
+                    </button>
+                    <button id="reject-call-btn" class="call-btn end-call-btn">
+                        <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.63.72L12 14.29l4.63-4.57A9.946 9.946 0 0 0 12 9zm7.39-3.56c-.45-.45-1.09-.64-1.7-.54C16.63 5.2 15.36 5 14 5c-4.97 0-9 4.03-9 9 0 1.36.2 2.63.58 3.82.1.61-.09 1.25-.54 1.7l-.54.54c-.78.78-.78 2.05 0 2.83l.88.88c.78.78 2.05.78 2.83 0l.54-.54c.45-.45 1.09-.64 1.7-.54C11.37 21.8 12.64 22 14 22c4.97 0 9-4.03 9-9 0-1.36-.2-2.63-.58-3.82-.1-.61.09-1.25.54-1.7l.54-.54c.78-.78.78-2.05 0-2.83l-.88-.88c-.79-.78-2.05-.78-2.83 0l-.54.54z"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Audio & Scripts -->
+    <audio id="ringtone" loop src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="></audio>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+    // Part 3: JavaScript Logic (Corrected and Enhanced)
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- Setup: Firebase Config & Global State ---
+
+        // =======================================================================
+        // IMPORTANT: Replace with your actual Firebase project configuration
+        // =======================================================================
+        const firebaseConfig = {
+  apiKey: "AIzaSyCvuf1NwKFUpt-ug9WsIibAcDxezAvpSHw",
+  authDomain: "hasanchats-4889f.firebaseapp.com",
+  databaseURL: "https://hasanchats-4889f-default-rtdb.firebaseio.com",
+  projectId: "hasanchats-4889f",
+  storageBucket: "hasanchats-4889f.firebasestorage.app",
+  messagingSenderId: "41835455860",
+  appId: "1:41835455860:web:612277a4ab26d5d9deb821"
+};
+        
+        if (firebaseConfig.apiKey === "YOUR_API_KEY") {
+            const errorMsg = "FATAL ERROR: Firebase config is not set. Please replace the placeholder values in the script tag.";
+            alert(errorMsg); return;
+        }
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        // Global State
+        let currentUser = null;
+        let currentChatPartner = null;
+        let peerConnection = null;
+        let localStream = null;
+        let incomingCallData = null;
+        let currentCallId = null;
+        let activeListeners = {};
+
+        // --- Utility Functions ---
+        const showView = (viewId) => { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById(viewId).classList.add('active'); };
+        const showModal = (modalId, show = true) => { const modal = document.getElementById(modalId); if (show) modal.classList.add('active'); else modal.classList.remove('active'); };
+        const showPanel = (panelId) => { document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active')); document.getElementById(panelId).classList.add('active'); document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active')); document.getElementById(`nav-${panelId.replace('-content', '')}`).classList.add('active'); };
+        
+        // --- Listener Management ---
+        const addListener = (path, event, callback) => { const ref = db.ref(path); ref.on(event, callback); activeListeners[path] = { ref, event, callback }; };
+        const removeListener = (path) => { if (activeListeners[path]) { const { ref, event, callback } = activeListeners[path]; ref.off(event, callback); delete activeListeners[path]; } };
+        const cleanupAllListeners = () => { Object.keys(activeListeners).forEach(removeListener); };
+
+        // --- Core Functionality ---
+
+        // 1. Authentication
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                const userRef = db.ref(`users/${user.uid}`);
+                removeListener(`users/${user.uid}`); // Clean up previous listener if any
+                userRef.on('value', snapshot => {
+                    if (snapshot.exists()) {
+                        const wasJustInitialized = !currentUser;
+                        currentUser = { uid: user.uid, email: user.email, ...snapshot.val() };
+                        if (wasJustInitialized) initializeAppForUser();
+                    } else {
+                        showModal('profile-setup-modal');
+                    }
+                });
+                 activeListeners[`users/${user.uid}`] = { ref: userRef, event: 'value' };
+            } else {
+                currentUser = null;
+                cleanupAllListeners();
+                showView('auth-view');
+            }
+        });
+
+        // 2. Main App Initialization
+        function initializeAppForUser() {
+            showView('main-view');
+            showPanel('home-content');
+            listenForFriendRequests();
+            listenForContacts();
+            listenForIncomingCalls();
+            listenForUnreadCounts();
+        }
+
+        // 3. Friend & Contact System
+        function listenForFriendRequests() {
+            const path = `requests/${currentUser.uid}`;
+            removeListener(path);
+            addListener(path, 'value', snapshot => {
+                const requestsContent = document.getElementById('notifications-content');
+                requestsContent.innerHTML = '';
+                let requestCount = 0;
+                snapshot.forEach(childSnapshot => {
+                    const data = childSnapshot.val();
+                    if (data.status === 'pending') {
+                        requestCount++;
+                        const item = createListItem(data.emoji, data.name, 'Friend Request', `<button class="accept-btn" onclick="window.handleFriendRequest('${childSnapshot.key}', true)">Accept</button><button class="reject-btn" onclick="window.handleFriendRequest('${childSnapshot.key}', false)">Reject</button>`);
+                        requestsContent.appendChild(item);
+                    }
+                });
+                updateBadge('updates-badge', requestCount);
+            });
+        }
+        
+        window.handleFriendRequest = (senderUid, accept) => {
+            if(accept) {
+                db.ref(`users/${senderUid}`).once('value', snapshot => {
+                    const senderData = snapshot.val();
+                    db.ref(`contacts/${currentUser.uid}/${senderUid}`).set({ name: senderData.name, emoji: senderData.emoji, uid: senderData.uid });
+                    db.ref(`contacts/${senderUid}/${currentUser.uid}`).set({ name: currentUser.name, emoji: currentUser.emoji, uid: currentUser.uid });
+                });
+            }
+            db.ref(`requests/${currentUser.uid}/${senderUid}`).remove();
+        };
+
+        function listenForContacts() { /* ... unchanged ... */ }
+
+        // 4. Messaging
+        function openChat(partner) { /* ... unchanged ... */ }
+        function sendMessage() { /* ... unchanged ... */ }
+        function displayMessage(msg) { /* ... unchanged ... */ }
+        function listenForUnreadCounts() { /* ... unchanged ... */ }
+
+        // 5. WebRTC Calling Logic
+        const peerConnectionConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+        async function startCall(isVideo) {
+            if (!currentChatPartner || peerConnection) return;
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: isVideo, audio: true });
+                if (isVideo) document.getElementById('local-video').srcObject = localStream;
+                
+                showView(isVideo ? 'video-call-view' : 'voice-call-view');
+                updateCallUI(currentChatPartner.name, currentChatPartner.emoji, "Calling...");
+
+                peerConnection = new RTCPeerConnection(peerConnectionConfig);
+                localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+                const callId = db.ref('calls').push().key;
+                currentCallId = callId;
+
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+                
+                // **** FIX: Add timestamp to the call data ****
+                const callData = { callId, caller: { uid: currentUser.uid, name: currentUser.name, emoji: currentUser.emoji }, offer, type: isVideo ? 'video' : 'voice', timestamp: firebase.database.ServerValue.TIMESTAMP };
+                const callRef = db.ref(`calls/${currentChatPartner.uid}`);
+                await callRef.set(callData);
+                
+                const callRefPath = `calls/${currentChatPartner.uid}`;
+                removeListener(callRefPath);
+                addListener(callRefPath, 'value', async snapshot => {
+                    const data = snapshot.val();
+                    // **** FIX: If data is removed, it means rejected or ended, so clean up ****
+                    if (!data) {
+                        if (currentCallId) endCall(false); // End call without trying to delete remote data again
+                        return;
+                    }
+                    if(data.answer && peerConnection && peerConnection.signalingState !== 'stable') {
+                        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                        updateCallUI(currentChatPartner.name, currentChatPartner.emoji, "Connected");
+                    }
+                });
+                
+                setupICEListeners(callId, 'caller');
+                handleRemoteStream();
+
+            } catch (error) { console.error("Error starting call:", error); endCall(); }
+        }
+
+        function listenForIncomingCalls() {
+            const path = `calls/${currentUser.uid}`;
+            removeListener(path);
+            addListener(path, 'value', snapshot => {
+                const callData = snapshot.val();
+                const callRef = db.ref(path);
+
+                if (callData) {
+                    // **** FIX: Check if the call is recent to avoid "ghost calls" ****
+                    const callAge = Date.now() - callData.timestamp;
+                    const thirtySeconds = 30 * 1000;
+
+                    if (callAge > thirtySeconds) {
+                        callRef.remove(); // Clean up stale call
+                        return;
+                    }
+
+                    if (!peerConnection) { // Only show if not already in a call
+                        incomingCallData = callData;
+                        document.getElementById('incoming-caller-name').textContent = callData.caller.name;
+                        document.getElementById('incoming-caller-emoji').textContent = callData.caller.emoji;
+                        document.getElementById('incoming-call-text').textContent = `Incoming ${callData.type} call...`;
+                        showModal('incoming-call-modal');
+                        document.getElementById('ringtone').play();
+                    }
+                } else { // callData is null, so hide modal
+                    if (document.getElementById('incoming-call-modal').classList.contains('active')) {
+                        showModal('incoming-call-modal', false);
+                        document.getElementById('ringtone').pause();
+                    }
+                }
+            });
+        }
+        
+        async function acceptCall() {
+             if (!incomingCallData) return;
+             const isVideo = incomingCallData.type === 'video';
+             try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: isVideo, audio: true });
+                if (isVideo) document.getElementById('local-video').srcObject = localStream;
+
+                showModal('incoming-call-modal', false);
+                document.getElementById('ringtone').pause();
+                showView(isVideo ? 'video-call-view' : 'voice-call-view');
+                updateCallUI(incomingCallData.caller.name, incomingCallData.caller.emoji, "Connecting...");
+
+                peerConnection = new RTCPeerConnection(peerConnectionConfig);
+                localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(incomingCallData.offer));
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+
+                await db.ref(`calls/${currentUser.uid}`).update({ answer });
+                
+                currentCallId = incomingCallData.callId;
+                setupICEListeners(currentCallId, 'callee');
+                handleRemoteStream();
+
+             } catch(error) { console.error("Error accepting call:", error); endCall(); }
+        }
+
+        function rejectCall() {
+            // **** FIX: When rejecting, simply remove the call data. The listener will handle the rest. ****
+            if (incomingCallData) {
+                db.ref(`calls/${currentUser.uid}`).remove();
+            }
+        }
+
+        function setupICEListeners(callId, role) { /* ... unchanged ... */ }
+        function handleRemoteStream() { /* ... unchanged ... */ }
+
+        function endCall(isInitiator = true) {
+            if (peerConnection) { peerConnection.close(); peerConnection = null; }
+            if (localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
+            
+            // **** FIX: More robust cleanup ****
+            const partnerUid = currentChatPartner?.uid || incomingCallData?.caller.uid;
+            if (isInitiator && partnerUid) {
+                // If I initiated the end call action, remove the data from my partner's side
+                db.ref(`calls/${partnerUid}`).remove();
+            }
+            // Always remove call data from my own side
+            db.ref(`calls/${currentUser.uid}`).remove();
+
+             if (currentCallId) {
+                db.ref(`iceCandidates/${currentCallId}`).remove();
+                removeListener(`iceCandidates/${currentCallId}/caller`);
+                removeListener(`iceCandidates/${currentCallId}/callee`);
+            }
+            
+            showView('main-view');
+            document.getElementById('local-video').srcObject = null;
+            document.getElementById('remote-video').srcObject = null;
+            document.getElementById('remote-audio').srcObject = null;
+            incomingCallData = null; currentCallId = null; currentChatPartner = null;
+        }
+
+        // --- UI Helpers & Event Listeners ---
+        function createListItem(emoji, name, subtext, actionsHTML = '') { /* ... unchanged ... */ }
+        function updateBadge(badgeId, count) { /* ... unchanged ... */ }
+        function updateCallUI(name, emoji, status) { /* ... unchanged ... */ }
+        function makeDraggable(element) { /* ... unchanged ... */ }
+        function populateAndShowProfileModal() { /* ... unchanged ... */ }
+
+        function bindEventListeners() { /* ... mostly unchanged, safe to use previous version ... */ }
+        
+        // RE-IMPLEMENTED UNCHANGED FUNCTIONS FOR COMPLETENESS
+        function listenForContacts() { const path = `contacts/${currentUser.uid}`; removeListener(path); addListener(path, 'value', snapshot => { const chatsContent = document.getElementById('home-content'); chatsContent.innerHTML = ''; if (snapshot.exists()) { snapshot.forEach(childSnapshot => { const data = childSnapshot.val(); const item = createListItem(data.emoji, data.name, 'Tap to chat'); item.onclick = () => openChat({ ...data, uid: childSnapshot.key }); chatsContent.appendChild(item); }); } else { chatsContent.innerHTML = '<p style="padding: 20px; text-align: center; color: #667781;">Add friends to start chatting!</p>'; } }); }
+        function openChat(partner) { currentChatPartner = partner; document.getElementById('chat-partner-emoji').textContent = partner.emoji; document.getElementById('chat-partner-name').textContent = partner.name; document.getElementById('chat-messages').innerHTML = ''; showView('chat-view'); const chatId = [currentUser.uid, partner.uid].sort().join('_'); const path = `messages/${chatId}`; removeListener(path); addListener(path, 'child_added', snapshot => displayMessage(snapshot.val())); db.ref(`unreadCounts/${currentUser.uid}/${chatId}`).set(0); }
+        function sendMessage() { const input = document.getElementById('chat-input'); const text = input.value.trim(); if (text && currentChatPartner) { const chatId = [currentUser.uid, currentChatPartner.uid].sort().join('_'); const message = { text, sender: currentUser.uid, timestamp: firebase.database.ServerValue.TIMESTAMP }; db.ref(`messages/${chatId}`).push(message); db.ref(`unreadCounts/${currentChatPartner.uid}/${chatId}`).transaction(count => (count || 0) + 1); input.value = ''; } }
+        function displayMessage(msg) { const container = document.getElementById('chat-messages'); const bubble = document.createElement('div'); bubble.className = 'message-bubble'; bubble.textContent = msg.text; bubble.classList.add(msg.sender === currentUser.uid ? 'message-sent' : 'message-received'); container.appendChild(bubble); container.scrollTop = container.scrollHeight; }
+        function listenForUnreadCounts() { const path = `unreadCounts/${currentUser.uid}`; removeListener(path); addListener(path, 'value', snapshot => { let total = 0; snapshot.forEach(child => { total += child.val(); }); updateBadge('chats-badge', total); }); }
+        function setupICEListeners(callId, role) { const myRole = role; const otherRole = role === 'caller' ? 'callee' : 'caller'; peerConnection.onicecandidate = e => { if (e.candidate) db.ref(`iceCandidates/${callId}/${myRole}`).push(e.candidate.toJSON()); }; const path = `iceCandidates/${callId}/${otherRole}`; removeListener(path); addListener(path, 'child_added', snapshot => { if (snapshot.exists() && peerConnection) peerConnection.addIceCandidate(new RTCIceCandidate(snapshot.val())).catch(err => console.error("ICE Add Error", err)); }); }
+        function handleRemoteStream() { peerConnection.ontrack = e => { const stream = e.streams[0]; const callType = incomingCallData?.type || (currentChatPartner ? (document.getElementById('video-call-view').classList.contains('active') ? 'video' : 'voice') : 'voice'); if (callType === 'video') document.getElementById('remote-video').srcObject = stream; else document.getElementById('remote-audio').srcObject = stream; }; }
+        function createListItem(emoji, name, subtext, actionsHTML = '') { const item = document.createElement('div'); item.className = 'list-item'; item.innerHTML = `<div class="list-item-emoji">${emoji}</div><div class="list-item-details"><div class="list-item-name">${name}</div><div class="list-item-subtext">${subtext}</div></div><div class="list-item-actions">${actionsHTML}</div>`; return item; }
+        function updateBadge(badgeId, count) { const badge = document.getElementById(badgeId); if (count > 0) { badge.textContent = count; badge.style.display = 'inline-block'; } else { badge.style.display = 'none'; } }
+        function updateCallUI(name, emoji, status) { document.querySelectorAll('.caller-name').forEach(el => el.textContent = name); document.querySelectorAll('.caller-emoji').forEach(el => el.textContent = emoji); document.querySelectorAll('.call-status').forEach(el => el.textContent = status); }
+        function makeDraggable(element) { let p1=0,p2=0,p3=0,p4=0; element.onmousedown = e => { e.preventDefault(); p3=e.clientX; p4=e.clientY; document.onmouseup=()=>{document.onmouseup=null;document.onmousemove=null;}; document.onmousemove=ev => { ev.preventDefault(); p1=p3-ev.clientX; p2=p4-ev.clientY; p3=ev.clientX; p4=ev.clientY; element.style.top=(element.offsetTop-p2)+"px"; element.style.left=(element.offsetLeft-p1)+"px";};};}
+        function populateAndShowProfileModal() { if (!currentUser) return; const userInfoDiv = document.getElementById('user-info'); userInfoDiv.innerHTML = `<div class="user-info-header"><span class="emoji">${currentUser.emoji}</span><span class="name">${currentUser.name}</span></div><div class="user-id-container"><span>Your ID: </span><strong id="profile-user-id">${currentUser.id}</strong><button id="copy-id-btn" class="icon-btn" title="Copy ID"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"></path></svg></button></div>`; showModal('profile-view-modal'); const copyBtn = document.getElementById('copy-id-btn'); copyBtn.addEventListener('click', () => { navigator.clipboard.writeText(currentUser.id).then(() => { const originalIcon = copyBtn.innerHTML; copyBtn.innerHTML = '<span>Copied!</span>'; copyBtn.style.color = 'var(--wa-button-color)'; setTimeout(() => { copyBtn.innerHTML = originalIcon; copyBtn.style.color = 'var(--wa-text-secondary)'; }, 2000); }); }); }
+        function bindEventListeners() { document.getElementById('login-form').addEventListener('submit', (e) => { e.preventDefault(); auth.signInWithEmailAndPassword(document.getElementById('login-email').value, document.getElementById('login-password').value).catch(err => document.getElementById('login-error').textContent = err.message); }); document.getElementById('signup-form').addEventListener('submit', (e) => { e.preventDefault(); auth.createUserWithEmailAndPassword(document.getElementById('signup-email').value, document.getElementById('signup-password').value).catch(err => document.getElementById('signup-error').textContent = err.message); }); document.getElementById('show-signup').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('login-form').style.display = 'none'; document.getElementById('signup-form').style.display = 'flex'; }); document.getElementById('show-login').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('signup-form').style.display = 'none'; document.getElementById('login-form').style.display = 'flex'; }); document.getElementById('logout-btn').addEventListener('click', () => { auth.signOut(); showModal('profile-view-modal', false); }); document.getElementById('save-profile-btn').addEventListener('click', () => { const name = document.getElementById('profile-name-input').value.trim(); const emoji = document.getElementById('profile-emoji-input').value.trim(); if (name && emoji && auth.currentUser) { const userId = `ID-${Math.random().toString(36).substr(2, 9)}`; const userProfile = { name, emoji, id: userId, uid: auth.currentUser.uid }; db.ref(`users/${auth.currentUser.uid}`).set(userProfile).then(() => { showModal('profile-setup-modal', false); }); } }); document.getElementById('add-friend-btn').addEventListener('click', () => showModal('add-friend-modal')); document.getElementById('send-friend-request-btn').addEventListener('click', () => { const friendId = document.getElementById('friend-id-input').value.trim(); if(friendId) db.ref('users').orderByChild('id').equalTo(friendId).once('value', snapshot => { if (snapshot.exists()) { const recipientUid = Object.keys(snapshot.val())[0]; if (recipientUid === currentUser.uid) return alert("You can't add yourself!"); db.ref(`requests/${recipientUid}/${currentUser.uid}`).set({ from: currentUser.uid, name: currentUser.name, emoji: currentUser.emoji, status: 'pending' }).then(() => { alert('Friend request sent!'); showModal('add-friend-modal', false); }); } else alert('User ID not found.'); }); }); document.getElementById('menu-btn').addEventListener('click', populateAndShowProfileModal); document.getElementById('nav-home').addEventListener('click', () => showPanel('home-content')); document.getElementById('nav-notifications').addEventListener('click', () => showPanel('notifications-content')); document.getElementById('nav-calls').addEventListener('click', () => showPanel('calls-content')); document.getElementById('back-to-main-btn').addEventListener('click', () => { if(currentChatPartner) removeListener(`messages/${[currentUser.uid, currentChatPartner.uid].sort().join('_')}`); currentChatPartner = null; showView('main-view'); }); document.getElementById('chat-send-btn').addEventListener('click', sendMessage); document.getElementById('chat-input').addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); }); document.getElementById('voice-call-btn').addEventListener('click', () => startCall(false)); document.getElementById('video-call-btn').addEventListener('click', () => startCall(true)); document.getElementById('video-end-call-btn').addEventListener('click', () => endCall()); document.getElementById('voice-end-call-btn').addEventListener('click', () => endCall()); document.getElementById('accept-call-btn').addEventListener('click', acceptCall); document.getElementById('reject-call-btn').addEventListener('click', rejectCall); document.querySelectorAll('.modal').forEach(modal => { modal.addEventListener('click', (e) => { if (e.target.classList.contains('modal') || e.target.classList.contains('modal-close-btn')) { modal.classList.remove('active'); } }); }); makeDraggable(document.getElementById('local-video'));}
+
+        // Initialize App
+        bindEventListeners();
+    });
+    </script>
+</body>
+</html>
